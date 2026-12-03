@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리집 강아지 백과사전</title>
+    <style>
+        /* 1. 초기화 */
+        * {
+            margin: 0;
+            padding: 0;
+            font-family: '맑은 고딕', 'Malgun Gothic', sans-serif;
+        }
+        a { text-decoration: none; }
+        li { list-style: none; }
+
+        /* 기본 클래스 */
+        .pull-left { float: left; }
+        .pull-right { float: right; }
+
+        /* 2. 페이지 구성 */
+        body {
+            width: 960px;
+            max-width: 96%;
+            margin: 0 auto;
+            background: #FFF0F5;
+        }
+        #page-wrapper {
+            background: #FFFFFF;
+            margin: 40px 0;
+            padding: 10px 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(219, 142, 165, 0.25);
+        }
+
+        /* 3. 헤더 구성 */
+        #main-header {
+            padding: 40px 50px;
+            background: #FADADD;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .master-title { font-size: 30px; color: #704654; }
+        .master-description {
+            font-size: 15px;
+            font-weight: 500;
+            color: #956675;
+        }
+
+        /* 4. 내비게이션 메뉴 */
+        #main-navigation {
+            border-top: 1px solid #F4BFCB;
+            border-bottom: 1px solid #F4BFCB;
+            margin-bottom: 20px;
+            height: 40px;
+            background: #FFF0F5;
+        }
+        .outer-menu-item { float: left; position: relative; }
+        .outer-menu-item:hover { background: #EFAFC2; color: white; }
+        .menu-title {
+            display: block;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            padding: 5px 20px;
+            color: #AD607A;
+        }
+        .outer-menu-item:hover .menu-title { color: white; }
+
+        /* 풀다운 메뉴: 표시 여부는 아래 jQuery에서 제어 */
+        .inner-menu {
+            display: none;
+            position: absolute;
+            top: 40px;
+            left: 0;
+            width: 100%;
+            min-width: 112px;
+            background: #FFF7FA;
+            box-shadow: 0 3px 8px rgba(219, 142, 165, 0.3);
+            z-index: 1000;
+            text-align: center;
+        }
+        .inner-menu-item > a {
+            display: block;
+            padding: 5px 10px;
+            color: #AD607A;
+        }
+        .inner-menu-item > a:hover { background: #EFAFC2; color: white; }
+
+        /* 5. 검색창 */
+        .search-bar { height: 26px; padding: 7px; }
+        .input-search {
+            display: block;
+            float: left;
+            background-color: #FFFFFF;
+            border: 1px solid #F4BFCB;
+            border-radius: 15px 0 0 15px;
+            width: 120px;
+            height: 24px;
+            padding: 0 0 0 10px;
+            font-size: 12px;
+            color: #704654;
+        }
+        .input-search:focus {
+            border-color: #EFAFC2;
+            outline: 0;
+            box-shadow: 0 0 5px rgba(239, 175, 194, 0.5);
+        }
+        .input-search-submit {
+            display: inline-block;
+            float: left;
+            width: 50px;
+            height: 26px;
+            border-radius: 0 15px 15px 0;
+            border: 1px solid #F4BFCB;
+            margin-left: -1px;
+            background: #FADADD;
+            color: #704654;
+            cursor: pointer;
+        }
+        .input-search-submit:hover { background: #EFAFC2; color: white; }
+
+        /* 6. 본문 구성 */
+        #content { overflow: hidden; }
+        #main-section { float: left; width: 76%; }
+        #main-aside { float: right; width: 22%; }
+
+        /* 7. 게시글 */
+        article {
+            padding: 0 10px 20px 10px;
+            border-bottom: 1px solid #F4BFCB;
+            margin-bottom: 15px;
+        }
+        .article-header { padding: 20px 0; }
+        .article-title {
+            font-size: 25px;
+            font-weight: 500;
+            padding-bottom: 10px;
+            color: #AD607A;
+        }
+        .article-date { font-size: 13px; color: #956675; }
+        .article-body { font-size: 14px; color: #704654; line-height: 1.8; }
+        .article-body img {
+            width: 430px;
+            height: 280px;
+            object-fit: cover;
+            object-position: center;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            border: 3px solid #FADADD;
+            box-sizing: border-box;
+        }
+
+        /* 8. 사이드 메뉴 */
+        .aside-list {
+            padding: 15px;
+            margin-bottom: 20px;
+            background: #FFF0F5;
+            border-radius: 12px;
+        }
+        .aside-list > h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #AD607A;
+            margin-bottom: 10px;
+        }
+        .aside-list li { margin-bottom: 6px; }
+        .aside-list li a { margin-left: 8px; font-size: 13px; color: #956675; }
+        .aside-list li a:hover { color: #D66B91; text-decoration: underline; }
+
+        /* 9. 푸터 */
+        #main-footer {
+            padding: 20px;
+            text-align: center;
+            background: #FFF0F5;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        #main-footer a { color: #AD607A; }
+    
+        /* 10. 강아지 정보 페이지에 추가한 스타일 */
+        button, select { font: inherit; cursor: pointer; }
+        .filter-box { padding: 15px 10px; color: #704654; }
+        #size-filter { padding: 7px; border: 1px solid #F4BFCB; border-radius: 8px; background: white; }
+        #result-count { margin-top: 12px; font-size: 14px; }
+        #empty-message { display: none; padding: 24px 10px; color: #704654; }
+        .dog-card { padding: 16px; margin-bottom: 12px; background: #FFF7FA; border: 1px solid #F4BFCB; border-radius: 12px; }
+        .dog-card .article-header { padding: 0 0 8px; }
+        .dog-card .article-title { color: #704654; font-size: 21px; font-weight: 600; padding: 0; }
+        .size-tag { display: inline-block; margin-top: 5px; font-size: 12px; padding: 3px 9px; border-radius: 12px; background: #FADADD; color: #704654; }
+        .favorite-btn { margin-top: 12px; padding: 7px 15px; border: 1px solid #C78399; border-radius: 8px; background: white; color: #704654; }
+        .favorite-btn.active { background: #AD607A; color: white; }
+        #favorite-list, #favorite-empty, .aside-list p { font-size: 14px; color: #704654; line-height: 1.6; }
+        #favorite-count { color: #704654; }
+        @media (max-width: 720px) {
+            #page-wrapper { margin: 12px 0; padding: 10px; }
+            #main-header { padding: 24px 16px; }
+            #main-navigation { height: auto; display: flex; flex-wrap: wrap; }
+            .menu-title { padding: 5px 12px; }
+            #main-section, #main-aside { float: none; width: 100%; }
+        }
+    </style>
+
+    <!-- 교재 456쪽: jQuery를 이용한 풀다운 메뉴 -->
+    <script src="https://code.jquery.com/jquery-3.6.4.js"></script>
+    <script>
+        $(document).ready(function () {
+            // 교재의 기존 드롭다운 기능 유지 (추가 이벤트 3종에 포함하지 않음)
+            $('.outer-menu-item').hover(function () {
+                $(this).find('.inner-menu').show();
+            }, function () {
+                $(this).find('.inner-menu').hide();
+            });
+
+            // 검색어와 크기 조건을 동시에 검사해 목록과 결과 개수를 갱신한다.
+            function filterDogs() {
+                var keyword = $('#dog-search').val().trim().toLowerCase().replace(/\s/g, '');
+                var size = $('#size-filter').val();
+                var count = 0;
+                $('.dog-card').each(function () {
+                    var name = $(this).find('.article-title').text().toLowerCase().replace(/\s/g, '');
+                    var sameName = name.indexOf(keyword) !== -1;
+                    var sameSize = size === 'all' || $(this).attr('data-size') === size;
+                    $(this).toggle(sameName && sameSize);
+                    if (sameName && sameSize) count++;
+                });
+                $('#result-count').text('검색 결과: ' + count + '마리');
+                $('#empty-message').toggle(count === 0);
+            }
+
+            // 이벤트 1: #dog-search는 상단 견종 검색 입력창이다.
+            // input: 글자를 입력하거나 지울 때마다 일치하는 견종만 표시한다.
+            $('#dog-search').on('input', function () {
+                filterDogs();
+            });
+
+            // 이벤트 2: #size-filter는 크기 선택 목록(select)이다.
+            // change: 선택한 크기에 맞는 견종만 표시하고 검색 결과 개수를 바꾼다.
+            $('#size-filter').on('change', function () {
+                filterDogs();
+            });
+
+            // 이벤트 3: .favorite-btn은 각 견종 카드의 찜 버튼이다.
+            // click: 찜 상태를 반전하고 버튼 문구, 사이드바 목록 및 개수를 갱신한다.
+            $('.favorite-btn').on('click', function () {
+                $(this).toggleClass('active');
+                var selected = $(this).hasClass('active');
+                $(this).text(selected ? '♥ 찜 취소' : '♡ 찜하기');
+                $(this).attr('aria-pressed', selected ? 'true' : 'false');
+                updateFavorites();
+            });
+
+            function updateFavorites() {
+                $('#favorite-list').empty();
+                $('.favorite-btn.active').each(function () {
+                    var name = $(this).closest('.dog-card').find('.article-title').text();
+                    $('<li>').text(name).appendTo('#favorite-list');
+                });
+                var count = $('.favorite-btn.active').length;
+                $('#favorite-count').text(count);
+                $('#favorite-empty').toggle(count === 0);
+            }
+
+            // 드롭다운에서 크기를 클릭해도 분류 목록과 연동한다.
+            $('.size-link').on('click', function (event) {
+                event.preventDefault();
+                $('#size-filter').val($(this).attr('data-size')).trigger('change');
+                $(this).closest('.inner-menu').hide();
+            });
+
+            // 검색 버튼도 같은 검색 기능을 실행한다. (click은 같은 이벤트 종류)
+            $('#search-button').on('click', function () {
+                filterDogs();
+            });
+
+            filterDogs();
+            updateFavorites();
+        });
+    </script>
+</head>
+<body>
+    <div id="page-wrapper">
+        <!-- 교재의 헤더 구조 유지 -->
+        <header id="main-header">
+            <hgroup>
+                <h1 class="master-title">🐾 우리집 강아지 백과사전</h1>
+                <h2 class="master-description">나에게 맞는 강아지를 알아보는 견종 정보 페이지</h2>
+            </hgroup>
+        </header>
+
+        <!-- 교재의 내비게이션 및 드롭다운 구조 유지 -->
+        <nav id="main-navigation">
+            <div class="pull-left">
+                <ul class="outer-menu">
+                    <li class="outer-menu-item">
+                        <span class="menu-title">소형견</span>
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item"><a class="size-link" data-size="small" href="#main-section">소형견 보기</a></li>
+                            <li class="inner-menu-item"><a class="size-link" data-size="all" href="#main-section">전체 보기</a></li>
+                        </ul>
+                    </li>
+                    <li class="outer-menu-item">
+                        <span class="menu-title">중형견</span>
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item"><a class="size-link" data-size="medium" href="#main-section">중형견 보기</a></li>
+                            <li class="inner-menu-item"><a class="size-link" data-size="all" href="#main-section">전체 보기</a></li>
+                        </ul>
+                    </li>
+                    <li class="outer-menu-item">
+                        <span class="menu-title">대형견</span>
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item"><a class="size-link" data-size="large" href="#main-section">대형견 보기</a></li>
+                            <li class="inner-menu-item"><a class="size-link" data-size="all" href="#main-section">전체 보기</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <div class="pull-right">
+                <div class="search-bar">
+                    <input type="search" id="dog-search" class="input-search" placeholder="견종 이름 검색" aria-label="견종 이름 검색">
+                    <button type="button" id="search-button" class="input-search-submit">검색</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 교재의 본문 및 사이드바 구조 유지 -->
+        <div id="content">
+            <section id="main-section">
+                <div class="filter-box">
+                    <label for="size-filter">강아지 크기: </label>
+                    <select id="size-filter">
+                        <option value="all">전체</option>
+                        <option value="small">소형견</option>
+                        <option value="medium">중형견</option>
+                        <option value="large">대형견</option>
+                    </select>
+                    <p id="result-count" aria-live="polite">검색 결과: 6마리</p>
+                </div>
+                <p id="empty-message" role="status">검색 조건에 맞는 강아지가 없습니다.</p>
+                <article class="dog-card" data-size="small">
+                    <div class="article-header">
+                        <h2 class="article-title">말티즈</h2>
+                        <span class="size-tag">소형견</span>
+                    </div>
+                    <div class="article-body">
+                        <p>사람과 함께하는 것을 좋아하는 편이며, 털을 자주 빗어 주는 관리가 필요해요.</p>
+                        <button type="button" class="favorite-btn" aria-pressed="false">♡ 찜하기</button>
+                    </div>
+                </article>
+                <article class="dog-card" data-size="small">
+                    <div class="article-header">
+                        <h2 class="article-title">포메라니안</h2>
+                        <span class="size-tag">소형견</span>
+                    </div>
+                    <div class="article-body">
+                        <p>활발하고 호기심이 많은 편이며, 풍성한 털을 관리해 주는 것이 좋아요.</p>
+                        <button type="button" class="favorite-btn" aria-pressed="false">♡ 찜하기</button>
+                    </div>
+                </article>
+                <article class="dog-card" data-size="medium">
+                    <div class="article-header">
+                        <h2 class="article-title">비글</h2>
+                        <span class="size-tag">중형견</span>
+                    </div>
+                    <div class="article-body">
+                        <p>호기심이 많고 냄새 탐색을 좋아하는 편이에요. 충분한 산책과 놀이가 중요해요.</p>
+                        <button type="button" class="favorite-btn" aria-pressed="false">♡ 찜하기</button>
+                    </div>
+                </article>
+                <article class="dog-card" data-size="medium">
+                    <div class="article-header">
+                        <h2 class="article-title">보더콜리</h2>
+                        <span class="size-tag">중형견</span>
+                    </div>
+                    <div class="article-body">
+                        <p>학습과 활동을 좋아하는 편이며, 꾸준한 운동과 두뇌 활동이 필요해요.</p>
+                        <button type="button" class="favorite-btn" aria-pressed="false">♡ 찜하기</button>
+                    </div>
+                </article>
+                <article class="dog-card" data-size="large">
+                    <div class="article-header">
+                        <h2 class="article-title">골든 리트리버</h2>
+                        <span class="size-tag">대형견</span>
+                    </div>
+                    <div class="article-body">
+                        <p>사람과 어울리는 것을 좋아하는 편이며, 규칙적인 운동과 털 관리가 필요해요.</p>
+                        <button type="button" class="favorite-btn" aria-pressed="false">♡ 찜하기</button>
+                    </div>
+                </article>
+                <article class="dog-card" data-size="large">
+                    <div class="article-header">
+                        <h2 class="article-title">래브라도 리트리버</h2>
+                        <span class="size-tag">대형견</span>
+                    </div>
+                    <div class="article-body">
+                        <p>활동적이고 사교적인 편이며, 충분한 운동과 식사량 관리가 중요해요.</p>
+                        <button type="button" class="favorite-btn" aria-pressed="false">♡ 찜하기</button>
+                    </div>
+                </article>
+            </section>
+
+            <aside id="main-aside">
+                <div class="aside-list">
+                    <h3>♥ 찜한 강아지 (<span id="favorite-count">0</span>)</h3>
+                    <p id="favorite-empty">아직 찜한 강아지가 없습니다.</p>
+                    <ul id="favorite-list" aria-live="polite"></ul>
+                </div>
+                <div class="aside-list">
+                    <h3>이용 방법</h3>
+                    <p>견종 이름을 검색하거나 크기를 선택해 보세요. 관심 있는 견종은 찜 버튼으로 모아 볼 수 있어요.</p>
+                </div>
+                <div class="aside-list">
+                    <h3>입양 전 확인</h3>
+                    <p>견종의 일반적인 특징은 참고용이며 실제 성격과 크기는 개체마다 다를 수 있어요.</p>
+                </div>
+            </aside>
+        </div>
+        <footer id="main-footer">
+            <a href="#main-header">우리집 강아지 백과사전 · jQuery 개인 과제</a>
+        </footer>
+    </div>
+</body>
+</html>
